@@ -1,7 +1,6 @@
 import random
 from collections import defaultdict
 
-
 # --- Ranks and Suits Setup ---
 # Ranks: A=0, B=1, ..., M=12. This system is used for numerical comparison.
 RANKS = {i: chr(65 + i) for i in range(13)}
@@ -19,18 +18,15 @@ def get_deck():
     # i % 13 for rank, i // 13 for suit
     return [(RANKS[i % 13], SUITS[i // 13]) for i in range(deck_size)]
 
-
 def draw_hand(deck, rng):
     """Draw 5 unique cards from the deck."""
     return rng.sample(deck, 5)
-
 
 # --- Helper Functions for Classification ---
 
 def is_flush(suit_counts):
     """Check if all 5 cards have the same suit."""
     return len(suit_counts) == 1
-
 
 def is_straight(rank_values):
     """
@@ -42,8 +38,6 @@ def is_straight(rank_values):
         return True
     if len(unique_values) != 5:
         return False  # Must have 5 unique ranks for a straight
-
-
     # Check for consecutive ranks by iterating through the sorted list.
     # The lowest straight (A, B, C, D, E -> 0, 1, 2, 3, 4) is handled here.
     for i in range(4):
@@ -52,7 +46,6 @@ def is_straight(rank_values):
             return False
 
     return True
-
 
 # --- Main Classification Function ---
 
@@ -88,12 +81,7 @@ def classify_hand(hand):
             return "Royal Flush"
         else:
             return "Straight Flush"
-        """
-        if min(rank_values) == RANK_ORDER['I']:
-           return "Royal Flush"  # Highest straight flush for this rank system
-        else:
-            return "Straight Flush"
-        """
+
     # 3. Check for Quads and Full House
 
     # Get a list of the counts (e.g., [4, 1] for Four of a Kind, [3, 2] for Full House)
