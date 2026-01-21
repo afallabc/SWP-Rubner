@@ -1,6 +1,9 @@
 import random
 from collections import defaultdict
 
+#ternär operator einbauen 3 arten: default, tupel, dict
+# differenz zu theoretisch und relative abweichung einbauen
+
 # --- Ranks and Suits Setup ---
 # Ranks: A=0, B=1, ..., M=12. This system is used for numerical comparison.
 RANKS = {i: chr(65 + i) for i in range(13)}
@@ -12,6 +15,20 @@ RANK_ORDER = {rank: i for i, rank in enumerate(RANKS.values())}
 ##eingabe über input fehlt noch
 deck_size = 52  # Total number of cards in the deck
 # The highest rank is 'M' (12). The lowest is 'A' (0).
+
+theoretical = {
+        "Royal Flush": 0.000154,
+        "Straight Flush": 0.00139,
+        "Four of a Kind": 0.0240,
+        "Full House": 0.144,
+        "Flush": 0.197,
+        "Straight": 0.392,
+        "Three of a Kind": 2.11,
+        "Two Pair": 4.75,
+        "One Pair": 42.3,
+        "High Card": 50.1
+    }
+
 
 def get_deck():
     """Generate a deck of 52 cards as (rank, suit) tuples."""
@@ -33,8 +50,10 @@ def is_straight(rank_values):
     Check if the 5 cards are in consecutive rank order (0-12).
     """
     unique_values = sorted(list(set(rank_values)))
-
-    if unique_values == ['M', 'L', 'K', 'J', 'A']:  # Bugfix weil Ass A/0 is, zumindest in Balatro auch vor 2
+    # Ace high Straight (10, J, Q, K, A -> 9, 10, 11, 12, 0)
+    if unique_values == ['A','M', 'L', 'K', 'J']:  # Bugfix weil Ass A/0 is, zumindest in Balatro auch vor 2
+        return True
+    if unique_values == [0, 9, 10, 11, 12,]:
         return True
     if len(unique_values) != 5:
         return False  # Must have 5 unique ranks for a straight
@@ -71,13 +90,13 @@ def classify_hand(hand):
     is_f = is_flush(suit_counts)
     is_s = is_straight(rank_values)
 
-    # 2. Check for Top Hands (must be checked first)
+    # 2. Check for Top Hands (first)
 
     if is_s and is_f:
-        # The highest straight in the A-M (0-12) system is I, J, K, L, M (ranks 8, 9, 10, 11, 12).
-        # We check if the lowest rank in the straight is 'I' (value 8).
+        # The highest straight in the A-M (0-12) system is J, K, L, M , A (ranks 9, 10, 11, 12, 0) for Royal Flush (Ace = 0)
 
-        if rank_values == [8, 9, 10, 11, 12]:
+
+        if rank_values == [0, 9, 10, 11, 12]:
             return "Royal Flush"
         else:
             return "Straight Flush"
@@ -116,39 +135,58 @@ def classify_hand(hand):
     return "High Card"
 
 
+
 def main():
-    REPEATS = 100000 # Number of hands to simulate
-    SEED = 42  # Random seed for reproducibility
+    try:
+        REPEATS = 400000  # Number of hands to simulate
+        SEED = 42  # Random seed for reproducibility
 
-    rng = random.Random(SEED)
-    deck = get_deck()
-    hand_stats = defaultdict(int)
+        rng = random.Random(SEED)
+        deck = get_deck()
+        hand_stats = defaultdict(int)
 
-    # Simulate hands
-    for _ in range(REPEATS):
-        hand = draw_hand(deck, rng)
-        hand_type = classify_hand(hand)
-        hand_stats[hand_type] += 1
+        # Simulate hands
+        for _ in range(REPEATS):
+            hand = draw_hand(deck, rng)
+            hand_type = classify_hand(hand)
+            hand_stats[hand_type] += 1
 
-    # Output results
+        # Output results
+        print(f"STATISTIK NACH {REPEATS} HÄNDEN")
 
-    print(f"STATISTIK NACH {REPEATS} HÄNDEN")
+        total_hands = sum(hand_stats.values())
 
-    total_hands = sum(hand_stats.values())
+        # Define display order for correct poker hierarchy
+        display_order = [
+            "Royal Flush", "Straight Flush", "Four of a Kind", "Full House",
+            "Flush", "Straight", "Three of a Kind", "Two Pair", "One Pair", "High Card"
+        ]
 
-    # Define display order for correct poker hierarchy
-    display_order = [
-        "Royal Flush", "Straight Flush", "Four of a Kind", "Full House",
-        "Flush", "Straight", "Three of a Kind", "Two Pair", "One Pair", "High Card"
-    ]
+        # Print results in order
+        for hand_type in display_order:
+            count = hand_stats.get(hand_type, 0)
+            pct = (count / total_hands) * 100 if total_hands else 0
 
-    # Print results in order
-    for hand_type in display_order:
-        count = hand_stats.get(hand_type, 0)
-        pct = (count / total_hands) * 100 if total_hands else 0
-        print(f"{hand_type:<15}: {count:>5} mal ({pct:.2f}%)")
+            # Ternary operator (default)
+            theoretical_pct = theoretical[hand_type] if hand_type in theoretical else 0
 
-    print("\nEndlich vorbei")
+            # Ternary operator (tuple)
+            diff = (pct - theoretical_pct, "N/A")[hand_type not in theoretical]
+
+            # Ternary operator (dictionary) also wenn wert da is dann berechnen sonst N/A
+            relative_deviation = {
+                True: (diff / theoretical_pct) * 100 if theoretical_pct else 0,
+                False: "N/A"
+            }[hand_type in theoretical]
+
+            print(f"{hand_type:<15}: {count:>5} mal ({pct:.5f}%) "
+                  f"Theoretisch: {theoretical_pct:.5f}% "
+                  f"Differenz: {diff:.5f} "
+                  f"Relative Abweichung: {relative_deviation:.5f}%")
+        print("\nEndlich vorbei")
+
+    except:
+        print("Ein Fehler ist aufgetreten, welcher wird scho wurscht sein")
 
 
 if __name__ == "__main__":

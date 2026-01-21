@@ -1,0 +1,29 @@
+<!-- Datei: vererbung/UML_Firma.drawio -->
+<mxfile>
+  <diagram name="UML_Firma">
+    <mxGraphModel>
+      <root>
+        <Person>
+          <attribute>name</attribute>
+          <attribute>geschlecht</attribute>
+        </Person>
+        <Mitarbeiter>
+          <inherits>Person</inherits>
+          <attribute>abteilung</attribute>
+        </Mitarbeiter>
+        <Abteilungsleiter>
+          <inherits>Mitarbeiter</inherits>
+        </Abteilungsleiter>
+        <Abteilung>
+          <attribute>name</attribute>
+          <attribute>mitarbeiter</attribute>
+          <attribute>abteilungsleiter</attribute>
+        </Abteilung>
+        <Firma>
+          <attribute>name</attribute>
+          <attribute>abteilungen</attribute>
+        </Firma>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
